@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Lizzu 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --pink: #ff4d6d;
+  --soft: #ffe5ec;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  height: 100vh;
+  background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #4a192c);
+  background-size: 400% 400%;
+  animation: bg 18s ease infinite;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  color: white;
+}
+
+@keyframes bg {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+
+/* floating hearts */
+body::after {
+  content: "💖 💕 💗 💞";
+  position: fixed;
+  bottom: -10%;
+  width: 100%;
+  text-align: center;
+  font-size: 22px;
+  opacity: 0.35;
+  animation: float 14s linear infinite;
+  pointer-events: none;
+}
+@keyframes float {
+  to { transform: translateY(-120vh); }
+}
+
+/* unlock screen */
+#unlock {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  cursor: pointer;
+}
+#unlock span {
+  font-size: 90px;
+  animation: beat 1.2s infinite;
+}
+@keyframes beat { 50% { transform: scale(1.25); } }
+
+/* card */
+.card {
+  width: 90%;
+  max-width: 420px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(18px);
+  border-radius: 30px;
+  padding: 35px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(255,77,109,0.45);
+  display: none;
+}
+
+/* slides */
+.slide { display: none; animation: fade 1.1s ease; }
+.slide.active { display: block; }
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+  font-family: 'Sacramento', cursive;
+  font-size: 3rem;
+  color: var(--soft);
+  text-shadow: 0 0 15px var(--pink);
+}
+
+p { margin-top: 12px; color: #ffe5ec; }
+
+img {
+  width: 220px;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 20px;
+  margin: 22px 0;
+  border: 4px solid white;
+  box-shadow: 0 0 25px rgba(255,77,109,0.7);
+}
+
+button {
+  padding: 14px 36px;
+  border: none;
+  border-radius: 40px;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.next { background: white; color: var(--pink); }
+.next:hover { transform: scale(1.1); }
+
+.yes {
+  background: linear-gradient(45deg, #ff4d6d, #ff758f);
+  color: white;
+}
+.no {
+  background: #eee;
+  color: #333;
+  position: absolute;
+}
+
+.buttons {
+  margin-top: 20px;
+  position: relative;
+  height: 60px;
+}
+
+.music {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  padding: 8px 14px;
+  border-radius: 25px;
+  background: rgba(255,255,255,0.25);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 LOCAL SONGS -->
+<audio id="a1" src="songs/song1.mp3" loop></audio>
+<audio id="a2" src="songs/song2.mp3" loop></audio>
+<audio id="a3" src="songs/song3.mp3" loop></audio>
+
+<div class="music" onclick="toggleMusic()">🎵</div>
+
+<div id="unlock" onclick="start()">
+  <span>💖</span>
+  <p>Tap to open</p>
+</div>
+
+<div class="card" id="card">
+
+  <!-- Slide 1 -->
+  <div class="slide active">
+    <h1>Hey Lizzu ✨</h1>
+    <p>I’ve been wanting to ask you something…</p>
+    <img src="images/shy.gif">
+    <button class="next" onclick="go(1)">Tap gently 💕</button>
+  </div>
+
+  <!-- Slide 2 (Couple photo + message) -->
+  <div class="slide">
+    <p id="type"></p>
+    <img src="images/couple1.jpg">
+    <button class="next" onclick="go(2)">Next</button>
+  </div>
+
+  <!-- Slide 3 (Question) -->
+  <div class="slide">
+    <h1>Will you be my Valentine? 💘</h1>
+    <img src="images/kiss.gif">
+    <p id="drama">Take your time… I’ll wait 🥺</p>
+    <div class="buttons">
+      <button class="yes" id="yes" onclick="yes()">YES 💖</button>
+      <button class="no" id="no" onmouseover="moveNo()">No</button>
+    </div>
+  </div>
+
+  <!-- Slide 4 (Final) -->
+  <div class="slide">
+    <h1>YAY 🥰</h1>
+    <img src="images/couple2.jpg">
+    <p>Forever my Valentine 💖</p>
+  </div>
+
+</div>
+
+<script>
+let slide = 0;
+let current = null;
+let noCount = 0;
+let yesScale = 1;
+
+const lines = [
+  "Are you sure, Lizzu? 🥺",
+  "That would really hurt me… 💔",
+  "I might cry now 😭",
+  "Okay… you win. Just say YES 💖"
+];
+
+function play(id, start=0) {
+  if (current) current.pause();
+  current = document.getElementById(id);
+  current.currentTime = start;
+  current.volume = 0.4;
+  current.play();
+}
+
+function start() {
+  document.getElementById("unlock").style.display = "none";
+  document.getElementById("card").style.display = "block";
+  play("a1");
+}
+
+function go(n) {
+  const slides = document.querySelectorAll(".slide");
+  slides[slide].classList.remove("active");
+  slide = n;
+  slides[slide].classList.add("active");
+
+  if (slide === 1) {
+    play("a2");
+    type();
+  }
+  if (slide === 3) {
+    play("a3", 35);
+    confetti({ spread: 90, particleCount: 150 });
+  }
+}
+
+function type() {
+  const text = "Valentine’s Day is just a reason...\n\nI want to choose you every single day.\n\nSo Lizzu…";
+  const el = document.getElementById("type");
+  let i = 0;
+  el.innerHTML = "";
+  const t = setInterval(() => {
+    el.innerHTML += text[i] === "\n" ? "<br>" : text[i];
+    i++;
+    if (i >= text.length) clearInterval(t);
+  }, 55);
+}
+
+function moveNo() {
+  const btn = document.getElementById("no");
+  btn.style.left = Math.random()*220 + "px";
+  btn.style.top = Math.random()*30 + "px";
+
+  document.getElementById("drama").innerText =
+    lines[Math.min(noCount, lines.length-1)];
+
+  yesScale += 0.12;
+  document.getElementById("yes").style.transform = `scale(${yesScale})`;
+  noCount++;
+}
+
+function yes() { go(3); }
+
+function toggleMusic() {
+  if (!current) return;
+  current.paused ? current.play() : current.pause();
+}
+</script>
+
+</body>
+</html>
